@@ -1,0 +1,65 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "spectral-flow-torch"
+version = "0.1.0"
+description = "Torch-native Hermitian data-to-operator compiler for Spectral Flow Transform"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [
+    { name = "Dmitry Sierikov" },
+]
+license = "LicenseRef-SFT-Permissive-Attribution"
+license-files = ["LICENSE"]
+keywords = ["spectral-flow", "torch", "operators", "spectral-geometry", "omega"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Mathematics",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "torch>=2.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/dimaq12/spectral_flow"
+Repository = "https://github.com/dimaq12/spectral_flow"
+Documentation = "https://github.com/dimaq12/spectral_flow"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+    "build>=1.0",
+    "twine>=5.0",
+]
+parity = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+]
+
+[project.scripts]
+sft-torch-smoke = "sft_torch.bench:main"
+
+[tool.setuptools]
+packages = ["sft_torch"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+addopts = ["-v", "--tb=short"]
+markers = [
+    "unit: fast deterministic unit tests",
+    "parity: parity tests against NumPy/SciPy sft",
+    "integration: cross-module integration tests",
+    "realdata: tests using deterministic real-data-like fixtures",
+    "slow: slower validation or benchmark tests",
+    "cuda: tests requiring CUDA",
+]
