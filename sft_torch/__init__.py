@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from . import algebra, ep, families, tail, topology
+from . import algebra, diagnostics, ep, families, tail, topology
 from .api import graph, grid, operator, sequence, tokens
 from .codec import SpectralCodec
 from .core import BiorthogonalState, KernelState, OperatorFamily, ReferenceState
@@ -13,7 +13,7 @@ from .results import (
     TailResult,
 )
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 
 def compile(data, *, topology: str = "auto", lift: str = "auto", target=None, **kw) -> SpectralProgram:
@@ -91,6 +91,7 @@ __all__ = [
     "TailInverseResult",
     "families",
     "algebra",
+    "diagnostics",
     "topology",
     "ep",
     "tail",

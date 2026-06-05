@@ -3,6 +3,18 @@ from __future__ import annotations
 import torch
 
 
+def ep_companion_matrix(order: int, z=0.0, *, dtype=torch.complex128, device=None) -> torch.Tensor:
+    """Cyclic companion EP model with eigenvalues satisfying ``lambda**order = z``."""
+    q = int(order)
+    if q <= 1:
+        raise ValueError("order must be > 1")
+    A = torch.zeros((q, q), dtype=dtype, device=device)
+    idx = torch.arange(q - 1, device=device)
+    A[idx, idx + 1] = 1.0
+    A[-1, 0] = torch.as_tensor(z, dtype=dtype, device=device)
+    return A
+
+
 def puiseux_inverse(eigenvalues, *, order: int = 2) -> torch.Tensor:
     """Recover the local EP coordinate using the Puiseux law ``z ~= mean(lambda**q)``."""
     q = int(order)

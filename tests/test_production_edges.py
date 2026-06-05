@@ -33,12 +33,14 @@ def test_weighted_graph_predict_weights_uses_base_weights():
     assert not torch.allclose(moved, prog.lam0)
 
 
-def test_graph_unsupported_flags_raise():
-    edges = torch.tensor([[0, 1], [1, 2]], dtype=torch.long).T
-    with pytest.raises(NotImplementedError, match="directed"):
-        sft.graph(edges, n=3, directed=True).laplacian()
-    with pytest.raises(NotImplementedError, match="normalized"):
-        sft.graph(edges, n=3).laplacian(normalized=True)
+def test_graph_directed_and_normalized_flags_compile():
+    edges = torch.tensor([[0, 0, 1], [1, 2, 2]], dtype=torch.long)
+    directed = sft.graph(edges, n=3, directed=True).laplacian().compile()
+    assert directed.spec.lift == "directed_laplacian"
+    assert not directed.family.hermitian
+    normalized = sft.graph(edges, n=3).laplacian(normalized=True).compile()
+    assert normalized.spec.lift == "normalized_laplacian"
+    assert normalized.family.hermitian
 
 
 def test_stft_lift_uses_frame_metadata_and_shapes():

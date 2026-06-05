@@ -253,6 +253,36 @@ class SpectralProgram:
         spectrum_residual = float(torch.linalg.vector_norm(self.predict(dk) - self.lam0).detach().cpu())
         return TailInverseResult(dk=dk, omega_error=omega_error, spectrum_residual=spectrum_residual, converged=omega_error < 1e-6)
 
+    def omega_jacobian(self, ks=None, *, eps: float = 1e-4) -> torch.Tensor:
+        """Finite-difference Jacobian of Omega(predict(dk)) at the current reference."""
+        ks = (2, 4, 8, 16) if ks is None else tuple(ks)
+        base = omega_vec(self.lam0, ks)
+        cols = []
+        eye = torch.eye(self.M, device=self.device, dtype=self.dtype)
+        h = float(eps)
+        if h <= 0:
+            raise ValueError("eps must be positive")
+        for j in range(self.M):
+            cols.append((omega_vec(self.predict(h * eye[j]), ks) - base) / h)
+        return torch.stack(cols, dim=1)
+
+    def omega_quadratic_residual(self, dk, ks=None, *, eps: float = 1e-4) -> dict[str, float]:
+        dk_t = torch.as_tensor(dk, device=self.device, dtype=self.dtype).reshape(-1)
+        if dk_t.shape != (self.M,):
+            raise ValueError(f"dk must have shape ({self.M},), got {tuple(dk_t.shape)}")
+        ks = (2, 4, 8, 16) if ks is None else tuple(ks)
+        base = omega_vec(self.lam0, ks)
+        J = self.omega_jacobian(ks, eps=eps)
+        linear = base + J @ dk_t
+        actual = omega_vec(self.predict(dk_t), ks)
+        residual = torch.linalg.vector_norm(actual - linear)
+        scale = torch.linalg.vector_norm(dk_t)
+        return {
+            "residual": float(residual.detach().cpu()),
+            "dk_norm": float(scale.detach().cpu()),
+            "residual_over_dk2": float((residual / torch.clamp(scale**2, min=torch.finfo(scale.real.dtype).eps)).detach().cpu()),
+        }
+
     def codec(self) -> SpectralCodec:
         return SpectralCodec(self.family)
 

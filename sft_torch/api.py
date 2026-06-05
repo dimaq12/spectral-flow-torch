@@ -114,13 +114,25 @@ class GridView:
         self.x = torch.as_tensor(x, dtype=torch.float64)
         self.meta = meta
 
-    def laplacian(self, weight: float = 1.0, boundary: str = "neumann") -> LiftBuilder:
+    def laplacian(self, weight: float = 1.0, boundary: str = "neumann", batch_mode: str = "first") -> LiftBuilder:
         if self.x.ndim < 2:
             raise ValueError("grid data must have at least 2 dimensions")
         grid = self.x
+        batch_count = 1
         if grid.ndim > 2:
-            # Treat leading dimensions as batch-like and use the first slice for v1.
-            grid = grid.reshape(-1, *grid.shape[-2:])[0]
+            slices = grid.reshape(-1, *grid.shape[-2:])
+            batch_count = int(slices.shape[0])
+            if batch_mode == "first":
+                grid = slices[0]
+            elif batch_mode == "mean":
+                grid = slices.mean(dim=0)
+            elif batch_mode == "block":
+                programs = [GridView(s).laplacian(weight=weight, boundary=boundary, batch_mode="first").spec for s in slices]
+                A0 = torch.block_diag(*[p.A0 for p in programs])
+                basis = {"kind": "diagonal", "diag": torch.eye(A0.shape[0], dtype=torch.float64)}
+                return LiftBuilder(OperatorSpec(A0=A0, basis=basis, topology="grid", lift="laplacian_block_batch", metadata={**self.meta, "batch_mode": batch_mode, "batch_count": batch_count}))
+            else:
+                raise ValueError("batch_mode must be 'first', 'mean', or 'block'")
         h, w = int(grid.shape[-2]), int(grid.shape[-1])
         pixels = grid.reshape(-1)
         pixels = pixels - pixels.min() + 1e-6
@@ -130,7 +142,7 @@ class GridView:
             basis={"kind": "diagonal", "diag": torch.eye(h * w, dtype=torch.float64)},
             topology="grid",
             lift="laplacian",
-            metadata={**self.meta, "height": h, "width": w, "weight": weight, "boundary": boundary},
+            metadata={**self.meta, "height": h, "width": w, "weight": weight, "boundary": boundary, "batch_mode": batch_mode, "batch_count": batch_count},
         )
         return LiftBuilder(spec)
 
@@ -177,18 +189,28 @@ class GraphView:
         return torch.stack([rows, cols]), int(A.shape[0])
 
     def laplacian(self, normalized: bool = False) -> LiftBuilder:
-        if self.directed:
-            raise NotImplementedError("directed graph Laplacian is not implemented in sft_torch v1")
-        if normalized:
-            raise NotImplementedError("normalized graph Laplacian is not implemented in sft_torch v1")
         edges, n = self._edges()
-        fam = graph_laplacian(edges, n=n, weights=self.weights)
         if self.weights is None:
             base_weights = torch.ones(edges.shape[1], dtype=torch.float64)
         else:
             base_weights = torch.as_tensor(self.weights, dtype=torch.float64).reshape(-1)
             if base_weights.shape != (edges.shape[1],):
                 raise ValueError(f"weights must have shape ({edges.shape[1]},), got {tuple(base_weights.shape)}")
+        if self.directed:
+            A0 = _directed_laplacian(edges, n, base_weights)
+            basis = torch.stack([_directed_laplacian(edges[:, j:j + 1], n, torch.ones(1, dtype=torch.float64)) for j in range(edges.shape[1])])
+            return LiftBuilder(OperatorSpec(A0=A0.to(torch.complex128), basis=basis.to(torch.complex128), topology="graph", lift="directed_laplacian", metadata={**self.meta, "n": n, "edges": int(edges.shape[1]), "directed": True, "normalized": False, "base_weights": base_weights, "hermitian": False}))
+        if normalized:
+            A0 = _normalized_laplacian(edges, n, base_weights)
+            cols = []
+            eps = 1e-6
+            for j in range(edges.shape[1]):
+                w = base_weights.clone()
+                w[j] += eps
+                cols.append((_normalized_laplacian(edges, n, w) - A0) / eps)
+            basis = torch.stack(cols)
+            return LiftBuilder(OperatorSpec(A0=A0, basis=basis, topology="graph", lift="normalized_laplacian", metadata={**self.meta, "n": n, "edges": int(edges.shape[1]), "normalized": True, "base_weights": base_weights}))
+        fam = graph_laplacian(edges, n=n, weights=self.weights)
         spec = OperatorSpec(
             A0=fam.A0,
             basis=fam._basis_backend,
@@ -251,6 +273,22 @@ def grid(x, **meta) -> GridView:
 
 def graph(edge_index=None, **kw) -> GraphView:
     return GraphView(edge_index, **kw)
+
+
+def _directed_laplacian(edges: torch.Tensor, n: int, weights: torch.Tensor) -> torch.Tensor:
+    L = torch.zeros((int(n), int(n)), dtype=torch.float64)
+    u, v = edges
+    L.index_put_((u, u), weights, accumulate=True)
+    L.index_put_((u, v), -weights, accumulate=True)
+    return L
+
+
+def _normalized_laplacian(edges: torch.Tensor, n: int, weights: torch.Tensor) -> torch.Tensor:
+    L = build_laplacian(n, edges, weights=weights, dtype=torch.float64)
+    deg = torch.diag(L).clamp_min(0.0)
+    inv_sqrt = torch.where(deg > 0, torch.rsqrt(deg), torch.zeros_like(deg))
+    D = torch.diag(inv_sqrt)
+    return D @ L @ D
 
 
 def tokens(ids=None, **kw) -> TokensView:

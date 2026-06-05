@@ -48,3 +48,30 @@ Omega gates, composition laws, and performance guardrails.
   `NotImplementedError`.
 - Multi-slice `grid[B,H,W]` lifts use the first slice in this release.
 - CUDA tests are optional and skip when CUDA is unavailable.
+
+## 0.2.0
+
+Theory coverage expansion release.
+
+This repository now includes a coverage pass that maps the proof/stand files in
+`theory` and `commonOperators` to Torch implementation and tests.
+
+### Added Coverage
+
+- `THEORY_COVERAGE.md` maps theory/commonOperators stands to modules and tests.
+- Non-self-adjoint production gates cover CH proxy, exact Hessian, F-prime
+  continuation, PT sweeps, and random stable complex families.
+- Branch tracking gates mirror projector-overlap monodromy stands, including
+  sorted endpoint negative controls and tracked gap winding.
+- EP/Puiseux/Jordan gates cover EP2, EP4, and EP8 companion models, calibrated
+  Puiseux inverse, and Jordan fingerprints.
+- Optional pseudospectrum and numerical-range diagnostics are available outside
+  hot paths.
+- Omega/S gates mirror production validation, finite-N convergence rates,
+  composition stress laws, and W-to-Omega Jacobian/quadratic residual checks.
+- Graph semantics now include normalized undirected Laplacian and explicit
+  directed non-Hermitian out-degree Laplacian.
+- Grid batch semantics are explicit through `batch_mode="first"`, `"mean"`, and
+  `"block"`.
+- `sft_torch.validate` / `sftransform-validate` emits grouped JSON/Markdown
+  validation reports.

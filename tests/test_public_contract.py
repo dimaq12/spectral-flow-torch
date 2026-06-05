@@ -15,4 +15,4 @@ def test_public_all_symbols_resolve():
 
 @pytest.mark.unit
 def test_version_matches_package_metadata():
-    assert sft_torch.__version__ == "0.1.0"
+    assert sft_torch.__version__ == "0.2.0"

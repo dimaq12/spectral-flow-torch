@@ -49,7 +49,7 @@ def branch_tail(lam, *, policy: str = "reject", strict: bool = True, sort: bool 
 
 
 def omega(lam, k: int = 2, *, require_divisor: bool = False) -> torch.Tensor:
-    x = ensure_spectrum(lam)
+    x = ensure_spectrum(lam, sort=not require_divisor)
     if k <= 1:
         raise ValueError("k must be > 1")
     N = x.numel()
@@ -63,7 +63,7 @@ def omega(lam, k: int = 2, *, require_divisor: bool = False) -> torch.Tensor:
 
 
 def omega_vec(lam, ks=(2, 4, 8, 16), *, require_divisors: bool = False) -> torch.Tensor:
-    x = ensure_spectrum(lam)
+    x = ensure_spectrum(lam, sort=not require_divisors)
     valid = [int(k) for k in ks if int(k) > 1 and x.numel() // int(k) >= 1]
     if not valid:
         raise ValueError("no valid k values for spectrum length")
@@ -278,7 +278,7 @@ def classify_growth(alpha: float | None, residual: float | None) -> str:
 
 
 def tail_result(lam, ks=(2, 4, 8, 16), *, strict: bool = False) -> TailResult:
-    x = ensure_spectrum(lam)
+    x = ensure_spectrum(lam, sort=not strict)
     valid = tuple(int(k) for k in ks if int(k) > 1 and x.numel() // int(k) >= 1)
     om = omega_vec(x, valid, require_divisors=strict)
     alpha, beta, residual = reverse_fit(x, valid)

@@ -2,4 +2,6 @@ include LICENSE
 include README.md
 include RELEASE_NOTES.md
 include NONHERMITIAN_ROADMAP.md
+include THEORY_COVERAGE.md
+include PUBLISHING.md
 recursive-include experiments *.py

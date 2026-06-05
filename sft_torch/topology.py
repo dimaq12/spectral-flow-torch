@@ -35,6 +35,13 @@ def track_matrix_path(matrices: torch.Tensor) -> torch.Tensor:
 
 def _best_assignment(score: torch.Tensor) -> list[int]:
     n = int(score.shape[0])
+    try:
+        from scipy.optimize import linear_sum_assignment
+
+        _row, col = linear_sum_assignment((-score).detach().cpu().numpy())
+        return [int(v) for v in col]
+    except Exception:
+        pass
     if n <= 8:
         best_perm: tuple[int, ...] | None = None
         best_val = None
@@ -83,6 +90,25 @@ def track_projectors(matrices: torch.Tensor) -> tuple[torch.Tensor, list[list[in
         tracked.append(lam[perm])
         prev_proj = cur_proj[perm]
     return torch.stack(tracked), permutations, min_overlap
+
+
+def endpoint_permutation(tracked: torch.Tensor) -> list[int]:
+    vals = torch.as_tensor(tracked)
+    if vals.ndim != 2:
+        raise ValueError("tracked must have shape (T,N)")
+    start = vals[0]
+    end = vals[-1]
+    score = -torch.abs(end[:, None] - start[None, :])
+    return _best_assignment(score)
+
+
+def tracked_gap_winding(tracked: torch.Tensor, *, i: int = 0, j: int = 1) -> float:
+    vals = torch.as_tensor(tracked)
+    if vals.ndim != 2:
+        raise ValueError("tracked must have shape (T,N)")
+    gap = vals[:, j] - vals[:, i]
+    phases = _unwrap(torch.angle(gap))
+    return float(((phases[-1] - phases[0]) / (2.0 * math.pi)).detach().cpu())
 
 
 def sorted_endpoint_permutation(matrices: torch.Tensor) -> list[int]:

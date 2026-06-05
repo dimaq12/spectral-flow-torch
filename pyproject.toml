@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sftransform"
-version = "0.1.0"
+version = "0.2.0"
 description = "Torch-native Spectral Flow Transform for data-to-operator spectral programming"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -48,6 +48,8 @@ parity = [
 [project.scripts]
 sft-bench = "sft_torch.bench:main"
 sftransform-bench = "sft_torch.bench:main"
+sft-validate = "sft_torch.validate:main"
+sftransform-validate = "sft_torch.validate:main"
 sft-torch-smoke = "sft_torch.bench:main"
 
 [tool.setuptools]

@@ -1,8 +1,9 @@
 # Non-Hermitian / EP Roadmap
 
-`sft_torch` `0.1.0` is intentionally Hermitian / real-symmetric. This roadmap
-tracks the separate future work needed before claiming support for the
-non-self-adjoint SFT theory.
+`sft_torch` `0.1.0` shipped with a Hermitian / real-symmetric production default.
+The repository now includes a theory-coverage expansion that gates a focused
+non-self-adjoint stack against the local `theory` stands. This roadmap tracks
+what is covered and what remains future work.
 
 Source of truth:
 
@@ -23,7 +24,7 @@ not raw eigenvalue derivatives.
 
 ## Stage 0: Standalone Torch Bridge
 
-No package API changes.
+Status: covered.
 
 - Reproduce biorthogonal Hellmann-Feynman `W_ij = L_i^* B_j R_i` in a standalone
   Torch script.
@@ -39,7 +40,7 @@ Exit gates:
 
 ## Stage 1: Package Biorthogonal Core
 
-Add explicit non-Hermitian state without changing Hermitian defaults.
+Status: covered.
 
 - `OperatorFamily(..., hermitian=False)` or a separate `NonHermitianOperatorFamily`.
 - Store right eigenvectors, left eigenvectors, and normalization `L^* R = I`.
@@ -53,6 +54,8 @@ Exit gates:
 - Complex dtype behavior is documented and tested.
 
 ## Stage 2: Branch Tracking And Topology
+
+Status: covered for small/medium paths and deterministic fallback.
 
 - Add overlap/Hungarian branch tracking for EP-free paths.
 - Port EP loop winding checks.
@@ -68,6 +71,8 @@ Exit gates:
 
 ## Stage 3: Puiseux/Jordan Inverse
 
+Status: covered for explicit local EP charts.
+
 - Add local EP models where `lambda ~ z^(1/q)`.
 - Implement inverse in `lambda^q` coordinates.
 - Port Jordan fuse/fingerprint tests from NumPy `sft`.
@@ -78,6 +83,8 @@ Exit gates:
 - Naive linear inverse failure reproduced as a negative control.
 
 ## Stage 4: Conditioned Continuation And Predict-Only Autograd
+
+Status: covered for proxy/exact gates and local continuation.
 
 - Expose `gap`, `K_bio`, reduced-resolvent proxies, and `C_H'`.
 - Add step-size rule `h <= sqrt(2 epsilon / C_H')`.
@@ -92,8 +99,21 @@ Exit gates:
 - Segmented refresh beats naive one-step prediction.
 - Predict-only autograd matches analytic local gradients away from EP.
 
+## Remaining Roadmap
+
+- Fully automatic global EP-safe inverse workflows that detect and select EP
+  charts without user-provided local coordinates.
+- Large-scale branch tracking beyond the current exact/Hungarian-small and
+  greedy fallback policy.
+- Pseudospectrum/numerical-range dashboards as richer report artifacts and
+  visualizations, still outside hot paths.
+- CUDA validation on real GPU hardware for non-Hermitian benchmarks.
+
 ## Release Policy
 
-Non-Hermitian support should land only after Stage 0 gates pass outside the
-package. Until then, public docs must describe `sft_torch` as Hermitian /
-real-symmetric.
+Non-Hermitian features should be described by their gate level:
+
+- coverage-gated: biorthogonal W/Hessian/proxy, projector tracking, local
+  Puiseux/Jordan helpers, conditioned continuation;
+- diagnostic: pseudospectrum and numerical-range dashboards;
+- roadmap: fully automatic global EP-safe inverse and large-scale tracking.

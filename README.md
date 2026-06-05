@@ -1,7 +1,7 @@
 # SFT-Torch
 
 SFT-Torch is a Torch-native, data-agnostic compiler from structured data to
-Hermitian / real-symmetric spectral operator programs.
+spectral operator programs.
 
 ```text
 DataView -> Lift -> OperatorSpec -> SpectralProgram -> W / kappa / tail / codec
@@ -27,13 +27,10 @@ tail = program.tail()
 ```
 
 This package is intentionally separate from `sft` while it is being developed.
-Version `0.1.0` is scoped to the Hermitian Torch lane: `torch.linalg.eigh`,
-orthonormal eigenvectors, Hellmann-Feynman `W`, and Omega tail diagnostics.
-It is not a full Torch port of `sft` 0.3 and does not yet implement
-the full non-Hermitian/EP production stack. Experimental support now includes
-biorthogonal `W`, small EP/Puiseux helpers, branch tracking utilities, and
-conditioned-continuation diagnostics; these APIs are guarded by tests but should
-still be treated as early theory-epic functionality.
+The Hermitian lane is the default production path. The non-Hermitian lane is now
+coverage-gated for the theory stands listed in `THEORY_COVERAGE.md`: biorthogonal
+`W`, Hessian/proxy diagnostics, projector branch tracking, EP/Puiseux/Jordan
+helpers, and conditioned continuation.
 
 ## Install
 
@@ -106,6 +103,12 @@ python3 -m pytest -m realdata
 python3 -m pytest -m "not slow and not cuda"
 ```
 
+Run grouped theory coverage validation:
+
+```bash
+python3 -m sft_torch.validate --out-dir .benchmarks/validation
+```
+
 Run CUDA/profiler checks when a CUDA build is available:
 
 ```bash
@@ -121,6 +124,7 @@ python3 -m sft_torch.bench core --json
 python3 -m sft_torch.bench graph --n 1000 --k 64 --device cuda --json
 python3 -m sft_torch.bench grid --n 32 --batch 2048 --device cuda --json
 python3 -m sft_torch.bench tail --n 7680 --json
+python3 -m sft_torch.bench nonhermitian --n 6 --k 3 --batch 4 --json
 ```
 
 The installed console command is also available as:
@@ -143,19 +147,21 @@ python3 -m sft_torch.bench core --json --output .benchmarks/core.json
 ## Release Docs
 
 - `RELEASE_NOTES.md` records the `0.1.0` scope and validation commands.
-- `NONHERMITIAN_ROADMAP.md` tracks the separate future biorthogonal / EP work.
+- `THEORY_COVERAGE.md` maps theory/commonOperators stands to package coverage.
+- `NONHERMITIAN_ROADMAP.md` tracks the remaining future biorthogonal / EP work.
 - `PUBLISHING.md` records the PyPI build, upload, and install verification flow.
 
 ## Known Gaps
 
 - CUDA tests are skip-if-no-CUDA in this workspace.
-- Full multi-slice `grid[B,H,W]` batching is still a v1 limitation; the first
-  slice is used by the current lift.
-- Directed and normalized graph Laplacians intentionally raise
-  `NotImplementedError` until their semantics are fixed.
+- Multi-slice `grid[B,H,W]` batching is explicit via `batch_mode="first"`,
+  `"mean"`, or `"block"`; richer temporal/video operators remain future work.
+- Directed graph Laplacian is implemented as an explicit non-Hermitian
+  out-degree lift. Normalized graph Laplacian is implemented for undirected
+  graphs.
 - The `tail` layer exposes strict Omega mode for `k | N`; convenience mode is
   explicit and should not be used as a proof gate.
-- Non-Hermitian support is experimental: left/right eigenvectors,
-  biorthogonal `W`, EP2 topology, Puiseux inverse, and conditioned diagnostics
-  exist, but full production branch tracking, Jordan fusion, and EP-safe inverse
-  workflows remain `v0.2+` roadmap items.
+- Pseudospectrum and numerical-range dashboards are optional diagnostics and are
+  intentionally kept out of hot paths.
+- Fully automatic global EP-safe inverse workflows remain roadmap work; local
+  Puiseux/Jordan chart helpers are coverage-gated.
