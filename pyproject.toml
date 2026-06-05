@@ -3,9 +3,9 @@ requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "spectral-flow-torch"
+name = "sftransform"
 version = "0.1.0"
-description = "Torch-native Hermitian data-to-operator compiler for Spectral Flow Transform"
+description = "Torch-native Spectral Flow Transform for data-to-operator spectral programming"
 readme = "README.md"
 requires-python = ">=3.10"
 authors = [
@@ -13,7 +13,7 @@ authors = [
 ]
 license = "LicenseRef-SFT-Permissive-Attribution"
 license-files = ["LICENSE"]
-keywords = ["spectral-flow", "torch", "operators", "spectral-geometry", "omega"]
+keywords = ["spectral-flow", "sftransform", "torch", "operators", "spectral-geometry", "omega"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
@@ -30,9 +30,9 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/dimaq12/spectral_flow"
-Repository = "https://github.com/dimaq12/spectral_flow"
-Documentation = "https://github.com/dimaq12/spectral_flow"
+Homepage = "https://github.com/dimaq12/spectral-flow-torch"
+Repository = "https://github.com/dimaq12/spectral-flow-torch"
+Documentation = "https://github.com/dimaq12/spectral-flow-torch"
 
 [project.optional-dependencies]
 dev = [
@@ -46,6 +46,8 @@ parity = [
 ]
 
 [project.scripts]
+sft-bench = "sft_torch.bench:main"
+sftransform-bench = "sft_torch.bench:main"
 sft-torch-smoke = "sft_torch.bench:main"
 
 [tool.setuptools]

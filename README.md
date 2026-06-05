@@ -43,11 +43,11 @@ From a local checkout:
 python3 -m pip install -e ".[dev,parity]"
 ```
 
-For a wheel/sdist release, the package name is `spectral-flow-torch` and the
-import name is `sft_torch`:
+For a wheel/sdist release, the PyPI package name is `sftransform` and the
+Python import name is `sft_torch`:
 
 ```bash
-python3 -m pip install spectral-flow-torch
+python3 -m pip install sftransform
 ```
 
 Build and install a local release artifact:
@@ -57,6 +57,12 @@ python3 -m pip install build
 python3 -m build
 python3 -m pip install dist/*.whl
 python3 -c "import sft_torch; print(sft_torch.__version__)"
+```
+
+Install directly from the repository:
+
+```bash
+python3 -m pip install "git+ssh://git@github.com/dimaq12/spectral-flow-torch.git"
 ```
 
 ## Quickstart
@@ -117,6 +123,12 @@ python3 -m sft_torch.bench grid --n 32 --batch 2048 --device cuda --json
 python3 -m sft_torch.bench tail --n 7680 --json
 ```
 
+The installed console command is also available as:
+
+```bash
+sftransform-bench core --json
+```
+
 Each result includes `time_ms`, `device`, `dtype`, `batch`, `N`, `M`,
 `eigh_count`, `svd_count`, `basis_kind`, `materialized_elements`,
 `peak_memory`, `throughput`, `accuracy` where applicable, and the selected
@@ -132,6 +144,7 @@ python3 -m sft_torch.bench core --json --output .benchmarks/core.json
 
 - `RELEASE_NOTES.md` records the `0.1.0` scope and validation commands.
 - `NONHERMITIAN_ROADMAP.md` tracks the separate future biorthogonal / EP work.
+- `PUBLISHING.md` records the PyPI build, upload, and install verification flow.
 
 ## Known Gaps
 

@@ -5,6 +5,10 @@
 Initial release candidate for the Hermitian / real-symmetric Torch lane of the
 Spectral Flow Transform.
 
+PyPI package: `sftransform`
+Import package: `sft_torch`
+Repository: `https://github.com/dimaq12/spectral-flow-torch`
+
 ### Scope
 
 - Torch-native `OperatorFamily` for `A(k) = A0 + sum_j k_j B_j`.
